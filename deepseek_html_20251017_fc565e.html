@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Number Guessing Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .game-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid #2575fc;
+            color: #2575fc;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .difficulty-selector {
+            margin-bottom: 25px;
+        }
+        
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .difficulty-btn.active {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .instructions {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #444;
+            border-left: 4px solid #2575fc;
+        }
+        
+        .game-area {
+            margin: 25px 0;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px 0 0 10px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #2575fc;
+        }
+        
+        button {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 10px 10px 0;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .feedback {
+            min-height: 60px;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .info-box {
+            flex: 1;
+            padding: 10px;
+        }
+        
+        .info-title {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .info-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2575fc;
+        }
+        
+        .attempts-list {
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .attempt-item {
+            padding: 8px 10px;
+            margin: 5px 0;
+            background-color: #e6f2ff;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .low {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .high {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .new-game-btn {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            border-radius: 10px;
+            padding: 15px 30px;
+            margin-top: 20px;
+            width: 100%;
+            font-size: 1.1rem;
+        }
+        
+        .hint-btn {
+            background: linear-gradient(to right, #FF9800, #F57C00);
+            border-radius: 10px;
+            padding: 10px 20px;
+            margin-top: 10px;
+            width: 100%;
+            font-size: 1rem;
+        }
+        
+        .powerups-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .powerup-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .powerup-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .powerup-btn:not(:disabled):hover {
+            transform: translateY(-3px);
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+        }
+        
+        .stat-box {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2575fc;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: confetti-fall 5s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(1000px) rotate(360deg); opacity: 0; }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #8BC34A);
+            width: 100%;
+            transition: width 0.5s;
+        }
+        
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+        
+        .multiplayer-container {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+        }
+        
+        .room-creation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .room-creation input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .room-creation button {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .room-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .room-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .room-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+        
+        .room-info {
+            text-align: left;
+        }
+        
+        .room-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .room-players {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .join-room-btn {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .player-list {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .player {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .player-name {
+            font-weight: bold;
+        }
+        
+        .player-score {
+            color: #2575fc;
+            font-weight: bold;
+        }
+        
+        .player-turn {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .player-winner {
+            background-color: #e8f5e9;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .multiplayer-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .multiplayer-controls button {
+            flex: 1;
+            border-radius: 10px;
+        }
+        
+        .leave-room-btn {
+            background: linear-gradient(to right, #f44336, #d32f2f);
+        }
+        
+        .start-game-btn {
+            background: linear-gradient(to right, #FF9800, #F57C00);
+        }
+        
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #333;
+        }
+        
+        .room-code {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2575fc;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #e3f2fd;
+            border-radius: 10px;
+        }
+        
+        .copy-code-btn {
+            background: linear-gradient(to right, #9C27B0, #673AB7);
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+        
+        .achievements {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 5px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .achievement-icon {
+            font-size: 1.5rem;
+            color: #FFD700;
+        }
+        
+        .achievement-locked {
+            opacity: 0.5;
+        }
+        
+        .achievement-info {
+            text-align: left;
+            flex: 1;
+        }
+        
+        .achievement-title {
+            font-weight: bold;
+        }
+        
+        .achievement-desc {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .coins-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .shop-container {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+        }
+        
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .shop-item {
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .shop-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+        
+        .shop-item-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .shop-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .shop-item-price {
+            color: #4CAF50;
+            font-size: 0.9rem;
+        }
+        
+        .challenge-container {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 10px;
+        }
+        
+        .challenge-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .challenge {
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .challenge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+        
+        .challenge.active {
+            border: 2px solid #2575fc;
+        }
+        
+        .challenge-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .challenge-desc {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .challenge-reward {
+            font-size: 0.7rem;
+            color: #4CAF50;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+            }
+            
+            .info-box {
+                margin-bottom: 15px;
+            }
+            
+            .game-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .powerups-container {
+                flex-direction: column;
+            }
+            
+            .room-creation {
+                flex-direction: column;
+            }
+            
+            .multiplayer-controls {
+                flex-direction: column;
+            }
+            
+            .challenge-list, .shop-items {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Dark mode styles */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f1b3d, #5a0f0f, #a37c1a);
+        }
+        
+        body.dark-mode .game-container {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode h1 {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .instructions {
+            background-color: #3a3a3a;
+            color: #e0e0e0;
+            border-left-color: #4d7cfe;
+        }
+        
+        body.dark-mode input {
+            background-color: #3a3a3a;
+            border-color: #555;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .attempts-list {
+            background-color: #3a3a3a;
+        }
+        
+        body.dark-mode .attempt-item {
+            background-color: #4a4a4a;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .game-stats {
+            background-color: #3a3a3a;
+        }
+        
+        body.dark-mode .achievements {
+            background-color: #3a3a3a;
+        }
+        
+        body.dark-mode .achievement {
+            background-color: #4a4a4a;
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .theme-toggle {
+            color: #e0e0e0;
+        }
+        
+        body.dark-mode .multiplayer-container, 
+        body.dark-mode .shop-container,
+        body.dark-mode .challenge-container {
+            background-color: #3a3a3a;
+        }
+        
+        body.dark-mode .room-item,
+        body.dark-mode .player,
+        body.dark-mode .shop-item,
+        body.dark-mode .challenge {
+            background-color: #4a4a4a;
+            color: #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1><i class="fas fa-dice"></i> Ultimate Number Guesser</h1>
+            <div>
+                <button class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="theme-toggle" id="sound-toggle">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="game-tabs">
+            <button class="tab active" data-tab="singleplayer">Single Player</button>
+            <button class="tab" data-tab="multiplayer">Multiplayer</button>
+            <button class="tab" data-tab="challenges">Challenges</button>
+            <button class="tab" data-tab="shop">Shop</button>
+        </div>
+        
+        <!-- Single Player Tab -->
+        <div class="tab-content active" id="singleplayer-tab">
+            <div class="difficulty-selector">
+                <h3>Select Difficulty</h3>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn active" data-difficulty="easy">Easy (1-50)</button>
+                    <button class="difficulty-btn" data-difficulty="medium">Medium (1-100)</button>
+                    <button class="difficulty-btn" data-difficulty="hard">Hard (1-200)</button>
+                    <button class="difficulty-btn" data-difficulty="expert">Expert (1-500)</button>
+                    <button class="difficulty-btn" data-difficulty="impossible">Impossible (1-1000)</button>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <p>I'm thinking of a number. Can you guess it?</p>
+                <p>Use power-ups and hints to find the correct number in as few attempts as possible!</p>
+            </div>
+            
+            <div class="game-area">
+                <div class="timer" id="timer">
+                    <i class="fas fa-clock"></i> Time: <span id="time">00:00</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progress" style="width: 100%;"></div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="number" id="guess-input" min="1" max="100" placeholder="Enter your guess">
+                    <button id="guess-btn">Guess</button>
+                </div>
+                
+                <div class="feedback" id="feedback">
+                    <i class="fas fa-gamepad"></i> Select difficulty and start guessing!
+                </div>
+                
+                <div class="powerups-container">
+                    <button class="powerup-btn" id="hint-btn" style="background: linear-gradient(to right, #FF9800, #F57C00); color: white;">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Hint (3)</span>
+                    </button>
+                    <button class="powerup-btn" id="reveal-btn" style="background: linear-gradient(to right, #9C27B0, #673AB7); color: white;">
+                        <i class="fas fa-eye"></i>
+                        <span>Reveal Digit (1)</span>
+                    </button>
+                    <button class="powerup-btn" id="skip-btn" style="background: linear-gradient(to right, #f44336, #E91E63); color: white;">
+                        <i class="fas fa-forward"></i>
+                        <span>Skip Number (1)</span>
+                    </button>
+                </div>
+                
+                <div class="game-info">
+                    <div class="info-box">
+                        <div class="info-title">Attempts</div>
+                        <div class="info-value" id="attempts">0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">Remaining</div>
+                        <div class="info-value" id="remaining">10</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">Best Score</div>
+                        <div class="info-value" id="best-score">-</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">Streak</div>
+                        <div class="info-value streak-counter">
+                            <i class="fas fa-fire"></i> <span id="streak">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="attempts-list" id="attempts-list">
+                    <!-- Previous guesses will appear here -->
+                </div>
+                
+                <button class="new-game-btn" id="new-game-btn">
+                    <i class="fas fa-redo"></i> New Game
+                </button>
+                
+                <div class="game-stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="games-played">0</div>
+                        <div class="stat-label">Games Played</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="games-won">0</div>
+                        <div class="stat-label">Games Won</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="win-rate">0%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="avg-attempts">-</div>
+                        <div class="stat-label">Avg Attempts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Multiplayer Tab -->
+        <div class="tab-content" id="multiplayer-tab">
+            <h2><i class="fas fa-users"></i> Multiplayer</h2>
+            <div class="instructions">
+                <p>Play against friends in real-time! Create a room or join an existing one.</p>
+            </div>
+            
+            <div class="multiplayer-container" id="lobby-view">
+                <h3>Multiplayer Lobby</h3>
+                
+                <div class="room-creation">
+                    <input type="text" id="room-name-input" placeholder="Enter room name" maxlength="20">
+                    <button id="create-room-btn">Create Room</button>
+                </div>
+                
+                <div class="room-list" id="room-list">
+                    <!-- Room list will be populated here -->
+                </div>
+                
+                <button class="new-game-btn" id="refresh-rooms-btn">
+                    <i class="fas fa-sync-alt"></i> Refresh Rooms
+                </button>
+            </div>
+            
+            <div class="multiplayer-container" id="room-view" style="display: none;">
+                <h3>Room: <span id="current-room-name">Loading...</span></h3>
+                
+                <div class="room-code">
+                    Room Code: <span id="room-code-display">XXXX</span>
+                    <button class="copy-code-btn" id="copy-code-btn">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                
+                <div class="player-list" id="room-player-list">
+                    <!-- Player list will be populated here -->
+                </div>
+                
+                <div class="multiplayer-controls">
+                    <button class="leave-room-btn" id="leave-room-btn">
+                        <i class="fas fa-sign-out-alt"></i> Leave Room
+                    </button>
+                    <button class="start-game-btn" id="start-game-btn">
+                        <i class="fas fa-play"></i> Start Game
+                    </button>
+                </div>
+            </div>
+            
+            <div class="game-area" id="multiplayer-game" style="display: none;">
+                <div class="timer" id="mp-timer">
+                    <i class="fas fa-clock"></i> Time: <span id="mp-time">00:00</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="mp-progress" style="width: 100%;"></div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="number" id="mp-guess-input" min="1" max="100" placeholder="Enter your guess">
+                    <button id="mp-guess-btn">Guess</button>
+                </div>
+                
+                <div class="feedback" id="mp-feedback">
+                    <i class="fas fa-gamepad"></i> Waiting for game to start...
+                </div>
+                
+                <div class="game-info">
+                    <div class="info-box">
+                        <div class="info-title">Attempts</div>
+                        <div class="info-value" id="mp-attempts">0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">Remaining</div>
+                        <div class="info-value" id="mp-remaining">10</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">Your Score</div>
+                        <div class="info-value" id="player-score">0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">Turn</div>
+                        <div class="info-value" id="current-turn">-</div>
+                    </div>
+                </div>
+                
+                <div class="attempts-list" id="mp-attempts-list">
+                    <!-- Previous guesses will appear here -->
+                </div>
+                
+                <div class="player-list" id="game-player-list">
+                    <!-- Player scores will be updated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Challenges Tab -->
+        <div class="tab-content" id="challenges-tab">
+            <h2><i class="fas fa-tasks"></i> Daily Challenges</h2>
+            <div class="instructions">
+                <p>Complete daily challenges to earn coins and unlock rewards!</p>
+            </div>
+            
+            <div class="coins-display">
+                <i class="fas fa-coins"></i> <span id="coins">0</span> Coins
+            </div>
+            
+            <div class="challenge-container">
+                <h3>Today's Challenges</h3>
+                <div class="challenge-list">
+                    <div class="challenge" data-challenge="quick-win">
+                        <div class="challenge-title">Quick Win</div>
+                        <div class="challenge-desc">Win a game in under 60 seconds</div>
+                        <div class="challenge-reward">Reward: 50 coins</div>
+                    </div>
+                    <div class="challenge" data-challenge="perfect-game">
+                        <div class="challenge-title">Perfect Game</div>
+                        <div class="challenge-desc">Win in 3 attempts or less</div>
+                        <div class="challenge-reward">Reward: 100 coins</div>
+                    </div>
+                    <div class="challenge" data-challenge="streak-master">
+                        <div class="challenge-title">Streak Master</div>
+                        <div class="challenge-desc">Maintain a 5-game win streak</div>
+                        <div class="challenge-reward">Reward: 150 coins</div>
+                    </div>
+                    <div class="challenge" data-challenge="hard-mode">
+                        <div class="challenge-title">Hard Mode</div>
+                        <div class="challenge-desc">Win a game on Hard difficulty</div>
+                        <div class="challenge-reward">Reward: 75 coins</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="new-game-btn" id="challenge-start-btn">
+                <i class="fas fa-play"></i> Start Challenge Mode
+            </button>
+        </div>
+        
+        <!-- Shop Tab -->
+        <div class="tab-content" id="shop-tab">
+            <h2><i class="fas fa-shopping-cart"></i> Shop</h2>
+            <div class="instructions">
+                <p>Spend your hard-earned coins on power-ups and cosmetics!</p>
+            </div>
+            
+            <div class="coins-display">
+                <i class="fas fa-coins"></i> <span id="shop-coins">0</span> Coins
+            </div>
+            
+            <div class="shop-container">
+                <h3>Power-ups</h3>
+                <div class="shop-items">
+                    <div class="shop-item" data-item="extra-hint">
+                        <div class="shop-item-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div class="shop-item-name">Extra Hint</div>
+                        <div class="shop-item-price">50 coins</div>
+                    </div>
+                    <div class="shop-item" data-item="extra-reveal">
+                        <div class="shop-item-icon"><i class="fas fa-eye"></i></div>
+                        <div class="shop-item-name">Extra Reveal</div>
+                        <div class="shop-item-price">75 coins</div>
+                    </div>
+                    <div class="shop-item" data-item="extra-skip">
+                        <div class="shop-item-icon"><i class="fas fa-forward"></i></div>
+                        <div class="shop-item-name">Extra Skip</div>
+                        <div class="shop-item-price">100 coins</div>
+                    </div>
+                    <div class="shop-item" data-item="time-extension">
+                        <div class="shop-item-icon"><i class="fas fa-clock"></i></div>
+                        <div class="shop-item-name">Time Extension</div>
+                        <div class="shop-item-price">150 coins</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-container">
+                <h3>Themes</h3>
+                <div class="shop-items">
+                    <div class="shop-item" data-item="space-theme">
+                        <div class="shop-item-icon"><i class="fas fa-rocket"></i></div>
+                        <div class="shop-item-name">Space Theme</div>
+                        <div class="shop-item-price">200 coins</div>
+                    </div>
+                    <div class="shop-item" data-item="ocean-theme">
+                        <div class="shop-item-icon"><i class="fas fa-water"></i></div>
+                        <div class="shop-item-name">Ocean Theme</div>
+                        <div class="shop-item-price">200 coins</div>
+                    </div>
+                    <div class="shop-item" data-item="forest-theme">
+                        <div class="shop-item-icon"><i class="fas fa-tree"></i></div>
+                        <div class="shop-item-name">Forest Theme</div>
+                        <div class="shop-item-price">200 coins</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="achievements">
+            <h3><i class="fas fa-trophy"></i> Achievements</h3>
+            <div class="achievement" id="achievement-first-win">
+                <div class="achievement-icon"><i class="fas fa-medal"></i></div>
+                <div class="achievement-info">
+                    <div class="achievement-title">First Victory</div>
+                    <div class="achievement-desc">Win your first game</div>
+                </div>
+            </div>
+            <div class="achievement achievement-locked" id="achievement-perfect-game">
+                <div class="achievement-icon"><i class="fas fa-crown"></i></div>
+                <div class="achievement-info">
+                    <div class="achievement-title">Perfect Game</div>
+                    <div class="achievement-desc">Win in 3 attempts or less</div>
+                </div>
+            </div>
+            <div class="achievement achievement-locked" id="achievement-streak">
+                <div class="achievement-icon"><i class="fas fa-fire"></i></div>
+                <div class="achievement-info">
+                    <div class="achievement-title">Hot Streak</div>
+                    <div class="achievement-desc">Win 5 games in a row</div>
+                </div>
+            </div>
+            <div class="achievement achievement-locked" id="achievement-master">
+                <div class="achievement-icon"><i class="fas fa-star"></i></div>
+                <div class="achievement-info">
+                    <div class="achievement-title">Number Master</div>
+                    <div class="achievement-desc">Win 100 games total</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game elements
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Single Player elements
+            const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+            const guessInput = document.getElementById('guess-input');
+            const guessBtn = document.getElementById('guess-btn');
+            const feedback = document.getElementById('feedback');
+            const attemptsDisplay = document.getElementById('attempts');
+            const remainingDisplay = document.getElementById('remaining');
+            const attemptsList = document.getElementById('attempts-list');
+            const newGameBtn = document.getElementById('new-game-btn');
+            const hintBtn = document.getElementById('hint-btn');
+            const revealBtn = document.getElementById('reveal-btn');
+            const skipBtn = document.getElementById('skip-btn');
+            const bestScoreDisplay = document.getElementById('best-score');
+            const gamesPlayedDisplay = document.getElementById('games-played');
+            const gamesWonDisplay = document.getElementById('games-won');
+            const winRateDisplay = document.getElementById('win-rate');
+            const avgAttemptsDisplay = document.getElementById('avg-attempts');
+            const streakDisplay = document.getElementById('streak');
+            const progressBar = document.getElementById('progress');
+            const timerDisplay = document.getElementById('time');
+            
+            // Multiplayer elements
+            const lobbyView = document.getElementById('lobby-view');
+            const roomView = document.getElementById('room-view');
+            const multiplayerGame = document.getElementById('multiplayer-game');
+            const roomNameInput = document.getElementById('room-name-input');
+            const createRoomBtn = document.getElementById('create-room-btn');
+            const refreshRoomsBtn = document.getElementById('refresh-rooms-btn');
+            const roomList = document.getElementById('room-list');
+            const currentRoomName = document.getElementById('current-room-name');
+            const roomCodeDisplay = document.getElementById('room-code-display');
+            const copyCodeBtn = document.getElementById('copy-code-btn');
+            const roomPlayerList = document.getElementById('room-player-list');
+            const leaveRoomBtn = document.getElementById('leave-room-btn');
+            const startGameBtn = document.getElementById('start-game-btn');
+            const mpGuessInput = document.getElementById('mp-guess-input');
+            const mpGuessBtn = document.getElementById('mp-guess-btn');
+            const mpFeedback = document.getElementById('mp-feedback');
+            const mpAttemptsDisplay = document.getElementById('mp-attempts');
+            const mpRemainingDisplay = document.getElementById('mp-remaining');
+            const playerScoreDisplay = document.getElementById('player-score');
+            const currentTurnDisplay = document.getElementById('current-turn');
+            const mpAttemptsList = document.getElementById('mp-attempts-list');
+            const gamePlayerList = document.getElementById('game-player-list');
+            const mpTimerDisplay = document.getElementById('mp-time');
+            const mpProgressBar = document.getElementById('mp-progress');
+            
+            // Challenges and Shop elements
+            const coinsDisplay = document.getElementById('coins');
+            const shopCoinsDisplay = document.getElementById('shop-coins');
+            const challengeStartBtn = document.getElementById('challenge-start-btn');
+            const challenges = document.querySelectorAll('.challenge');
+            const shopItems = document.querySelectorAll('.shop-item');
+            
+            // Theme and sound toggles
+            const themeToggle = document.getElementById('theme-toggle');
+            const soundToggle = document.getElementById('sound-toggle');
+
+            // Game variables
+            let playerName = localStorage.getItem('playerName') || `Player${Math.floor(Math.random() * 1000)}`;
+            let currentRoom = null;
+            let gameState = 'lobby'; // lobby, room, game
+            let currentDifficulty = 'medium';
+            let darkMode = localStorage.getItem('darkMode') === 'true';
+            let soundEnabled = true;
+            let coins = parseInt(localStorage.getItem('coins')) || 0;
+            let activeChallenge = null;
+            
+            // Single Player State
+            let singlePlayerState = {
+                targetNumber: null,
+                attempts: 0,
+                maxAttempts: 10,
+                gameOver: false,
+                hintsRemaining: 3,
+                revealsRemaining: 1,
+                skipsRemaining: 1,
+                gameStartTime: null,
+                timer: null,
+                totalGameTime: 0
+            };
+            
+            // Multiplayer State
+            let multiplayerState = {
+                targetNumber: null,
+                attempts: 0,
+                maxAttempts: 10,
+                gameOver: false,
+                currentPlayerIndex: 0,
+                players: [],
+                guesses: [],
+                timer: null,
+                startTime: null
+            };
+            
+            // Statistics
+            let stats = {
+                gamesPlayed: parseInt(localStorage.getItem('gamesPlayed')) || 0,
+                gamesWon: parseInt(localStorage.getItem('gamesWon')) || 0,
+                totalAttempts: parseInt(localStorage.getItem('totalAttempts')) || 0,
+                totalTime: parseInt(localStorage.getItem('totalTime')) || 0,
+                currentStreak: parseInt(localStorage.getItem('currentStreak')) || 0,
+                bestStreak: parseInt(localStorage.getItem('bestStreak')) || 0,
+                bestScores: JSON.parse(localStorage.getItem('bestScores')) || {
+                    easy: '-',
+                    medium: '-',
+                    hard: '-',
+                    expert: '-',
+                    impossible: '-'
+                },
+                achievements: JSON.parse(localStorage.getItem('achievements')) || {
+                    firstWin: false,
+                    perfectGame: false,
+                    hotStreak: false,
+                    numberMaster: false
+                },
+                challenges: JSON.parse(localStorage.getItem('challenges')) || {
+                    quickWin: false,
+                    perfectGame: false,
+                    streakMaster: false,
+                    hardMode: false
+                },
+                purchasedItems: JSON.parse(localStorage.getItem('purchasedItems')) || []
+            };
+
+            // Initialize the game
+            function init() {
+                // Set dark mode if enabled
+                if (darkMode) {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                }
+                
+                // Generate a player name if not set
+                if (!localStorage.getItem('playerName')) {
+                    playerName = prompt("Enter your player name:", playerName) || playerName;
+                    localStorage.setItem('playerName', playerName);
+                }
+                
+                // Load rooms from localStorage
+                loadRooms();
+                
+                // Set up event listeners
+                setupEventListeners();
+                
+                // Initialize single player game
+                initSinglePlayerGame();
+                
+                // Update displays
+                updateStatsDisplay();
+                updateAchievementsDisplay();
+                updateCoinsDisplay();
+            }
+
+            // Set up event listeners
+            function setupEventListeners() {
+                // Tab switching
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        const tabName = this.getAttribute('data-tab');
+                        switchTab(tabName);
+                    });
+                });
+                
+                // Single Player
+                difficultyBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        difficultyBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        currentDifficulty = this.getAttribute('data-difficulty');
+                        initSinglePlayerGame();
+                    });
+                });
+                
+                guessBtn.addEventListener('click', checkGuess);
+                guessInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') checkGuess();
+                });
+                
+                newGameBtn.addEventListener('click', initSinglePlayerGame);
+                hintBtn.addEventListener('click', provideHint);
+                revealBtn.addEventListener('click', revealDigit);
+                skipBtn.addEventListener('click', skipNumber);
+                
+                // Multiplayer
+                createRoomBtn.addEventListener('click', createRoom);
+                refreshRoomsBtn.addEventListener('click', loadRooms);
+                copyCodeBtn.addEventListener('click', copyRoomCode);
+                leaveRoomBtn.addEventListener('click', leaveRoom);
+                startGameBtn.addEventListener('click', startMultiplayerGame);
+                mpGuessBtn.addEventListener('click', submitMultiplayerGuess);
+                mpGuessInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') submitMultiplayerGuess();
+                });
+                
+                // Challenges and Shop
+                challengeStartBtn.addEventListener('click', function() {
+                    switchTab('singleplayer');
+                    // In a real implementation, this would set up challenge-specific rules
+                    initSinglePlayerGame();
+                });
+                
+                challenges.forEach(challenge => {
+                    challenge.addEventListener('click', function() {
+                        challenges.forEach(c => c.classList.remove('active'));
+                        this.classList.add('active');
+                        activeChallenge = this.getAttribute('data-challenge');
+                    });
+                });
+                
+                shopItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        buyShopItem(this.getAttribute('data-item'));
+                    });
+                });
+                
+                // Theme and sound toggles
+                themeToggle.addEventListener('click', toggleDarkMode);
+                soundToggle.addEventListener('click', toggleSound);
+                
+                // Simulate multiplayer updates (in a real app, this would be via WebSockets)
+                setInterval(updateMultiplayerState, 2000);
+            }
+
+            // Single Player Game Functions
+            function initSinglePlayerGame() {
+                // Set range based on difficulty
+                let min = 1;
+                let max = 100;
+                
+                switch(currentDifficulty) {
+                    case 'easy':
+                        max = 50;
+                        singlePlayerState.maxAttempts = 8;
+                        break;
+                    case 'medium':
+                        max = 100;
+                        singlePlayerState.maxAttempts = 10;
+                        break;
+                    case 'hard':
+                        max = 200;
+                        singlePlayerState.maxAttempts = 12;
+                        break;
+                    case 'expert':
+                        max = 500;
+                        singlePlayerState.maxAttempts = 15;
+                        break;
+                    case 'impossible':
+                        max = 1000;
+                        singlePlayerState.maxAttempts = 20;
+                        break;
+                }
+                
+                singlePlayerState.targetNumber = Math.floor(Math.random() * (max - min + 1)) + min;
+                singlePlayerState.attempts = 0;
+                singlePlayerState.gameOver = false;
+                singlePlayerState.hintsRemaining = 3;
+                singlePlayerState.revealsRemaining = 1;
+                singlePlayerState.skipsRemaining = 1;
+                singlePlayerState.totalGameTime = 0;
+                
+                // Update UI
+                guessInput.value = '';
+                guessInput.min = min;
+                guessInput.max = max;
+                guessInput.placeholder = `Enter your guess (${min}-${max})`;
+                guessInput.disabled = false;
+                guessBtn.disabled = false;
+                feedback.innerHTML = '<i class="fas fa-gamepad"></i> I\'m thinking of a number between ' + min + ' and ' + max + '. Good luck!';
+                feedback.style.backgroundColor = '#f0f8ff';
+                feedback.style.color = '#333';
+                attemptsDisplay.textContent = singlePlayerState.attempts;
+                remainingDisplay.textContent = singlePlayerState.maxAttempts;
+                attemptsList.innerHTML = '';
+                hintBtn.innerHTML = `<i class="fas fa-lightbulb"></i><span>Hint (${singlePlayerState.hintsRemaining})</span>`;
+                hintBtn.disabled = false;
+                revealBtn.innerHTML = `<i class="fas fa-eye"></i><span>Reveal Digit (${singlePlayerState.revealsRemaining})</span>`;
+                revealBtn.disabled = false;
+                skipBtn.innerHTML = `<i class="fas fa-forward"></i><span>Skip Number (${singlePlayerState.skipsRemaining})</span>`;
+                skipBtn.disabled = false;
+                bestScoreDisplay.textContent = stats.bestScores[currentDifficulty];
+                progressBar.style.width = '100%';
+                timerDisplay.textContent = '00:00';
+                
+                // Start timer
+                singlePlayerState.gameStartTime = new Date();
+                clearInterval(singlePlayerState.timer);
+                singlePlayerState.timer = setInterval(updateTimer, 1000);
+                
+                console.log('Target number (for testing):', singlePlayerState.targetNumber);
+            }
+
+            function updateTimer() {
+                if (!singlePlayerState.gameStartTime) return;
+                
+                const now = new Date();
+                const diff = Math.floor((now - singlePlayerState.gameStartTime) / 1000);
+                singlePlayerState.totalGameTime = diff;
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function checkGuess() {
+                if (singlePlayerState.gameOver) return;
+                
+                const guess = parseInt(guessInput.value);
+                const min = parseInt(guessInput.min);
+                const max = parseInt(guessInput.max);
+                
+                // Validate input
+                if (isNaN(guess) || guess < min || guess > max) {
+                    feedback.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Please enter a valid number between ${min} and ${max}!`;
+                    feedback.style.backgroundColor = '#fff3cd';
+                    feedback.style.color = '#856404';
+                    feedback.classList.add('shake');
+                    setTimeout(() => feedback.classList.remove('shake'), 500);
+                    return;
+                }
+                
+                singlePlayerState.attempts++;
+                const remaining = singlePlayerState.maxAttempts - singlePlayerState.attempts;
+                
+                // Update attempts display
+                attemptsDisplay.textContent = singlePlayerState.attempts;
+                remainingDisplay.textContent = remaining;
+                
+                // Update progress bar
+                const progressWidth = (remaining / singlePlayerState.maxAttempts) * 100;
+                progressBar.style.width = `${progressWidth}%`;
+                
+                // Add guess to attempts list
+                const attemptItem = document.createElement('div');
+                attemptItem.className = 'attempt-item';
+                
+                // Check if guess is correct, too high, or too low
+                if (guess === singlePlayerState.targetNumber) {
+                    // Correct guess - player wins
+                    clearInterval(singlePlayerState.timer);
+                    feedback.innerHTML = `<i class="fas fa-trophy"></i> 🎉 Congratulations! You found the number ${singlePlayerState.targetNumber} in ${singlePlayerState.attempts} attempts!`;
+                    feedback.style.backgroundColor = '#d4edda';
+                    feedback.style.color = '#155724';
+                    feedback.classList.add('pulse');
+                    attemptItem.classList.add('correct');
+                    attemptItem.innerHTML = `<span>#${singlePlayerState.attempts}: ${guess}</span> <span><i class="fas fa-check"></i> Correct!</span>`;
+                    singlePlayerState.gameOver = true;
+                    guessInput.disabled = true;
+                    guessBtn.disabled = true;
+                    hintBtn.disabled = true;
+                    revealBtn.disabled = true;
+                    skipBtn.disabled = true;
+                    
+                    // Update stats
+                    stats.gamesPlayed++;
+                    stats.gamesWon++;
+                    stats.totalAttempts += singlePlayerState.attempts;
+                    stats.totalTime += singlePlayerState.totalGameTime;
+                    stats.currentStreak++;
+                    
+                    if (stats.currentStreak > stats.bestStreak) {
+                        stats.bestStreak = stats.currentStreak;
+                    }
+                    
+                    // Award coins
+                    const coinsEarned = calculateCoinsEarned();
+                    coins += coinsEarned;
+                    feedback.innerHTML += `<br><i class="fas fa-coins"></i> You earned ${coinsEarned} coins!`;
+                    
+                    updateStats();
+                    
+                    // Update achievements
+                    if (!stats.achievements.firstWin) {
+                        stats.achievements.firstWin = true;
+                        unlockAchievement('first-win');
+                    }
+                    
+                    if (singlePlayerState.attempts <= 3) {
+                        stats.achievements.perfectGame = true;
+                        unlockAchievement('perfect-game');
+                    }
+                    
+                    if (stats.currentStreak >= 5) {
+                        stats.achievements.hotStreak = true;
+                        unlockAchievement('streak');
+                    }
+                    
+                    if (stats.gamesWon >= 100) {
+                        stats.achievements.numberMaster = true;
+                        unlockAchievement('master');
+                    }
+                    
+                    // Check challenges
+                    checkChallenges();
+                    
+                    // Update best score
+                    updateBestScore(singlePlayerState.attempts);
+                    
+                    // Create confetti effect
+                    createConfetti();
+                } else if (guess < singlePlayerState.targetNumber) {
+                    // Too low
+                    feedback.innerHTML = `<i class="fas fa-arrow-down"></i> Too low! Try a higher number.`;
+                    feedback.style.backgroundColor = '#fff3cd';
+                    feedback.style.color = '#856404';
+                    attemptItem.classList.add('low');
+                    attemptItem.innerHTML = `<span>#${singlePlayerState.attempts}: ${guess}</span> <span>Too Low</span>`;
+                } else {
+                    // Too high
+                    feedback.innerHTML = `<i class="fas fa-arrow-up"></i> Too high! Try a lower number.`;
+                    feedback.style.backgroundColor = '#f8d7da';
+                    feedback.style.color = '#721c24';
+                    attemptItem.classList.add('high');
+                    attemptItem.innerHTML = `<span>#${singlePlayerState.attempts}: ${guess}</span> <span>Too High</span>`;
+                }
+                
+                // Add attempt to list and scroll to bottom
+                attemptsList.appendChild(attemptItem);
+                attemptsList.scrollTop = attemptsList.scrollHeight;
+                
+                // Check if player has run out of attempts
+                if (singlePlayerState.attempts >= singlePlayerState.maxAttempts && guess !== singlePlayerState.targetNumber) {
+                    clearInterval(singlePlayerState.timer);
+                    feedback.innerHTML = `<i class="fas fa-skull-crossbones"></i> 💔 Game Over! The number was ${singlePlayerState.targetNumber}. Better luck next time!`;
+                    feedback.style.backgroundColor = '#f8d7da';
+                    feedback.style.color = '#721c24';
+                    singlePlayerState.gameOver = true;
+                    guessInput.disabled = true;
+                    guessBtn.disabled = true;
+                    hintBtn.disabled = true;
+                    revealBtn.disabled = true;
+                    skipBtn.disabled = true;
+                    
+                    // Update stats
+                    stats.gamesPlayed++;
+                    stats.totalAttempts += singlePlayerState.attempts;
+                    stats.totalTime += singlePlayerState.totalGameTime;
+                    stats.currentStreak = 0;
+                    updateStats();
+                }
+                
+                // Clear input for next guess
+                guessInput.value = '';
+                guessInput.focus();
+            }
+
+            function provideHint() {
+                if (singlePlayerState.gameOver || singlePlayerState.hintsRemaining <= 0) return;
+                
+                singlePlayerState.hintsRemaining--;
+                hintBtn.innerHTML = `<i class="fas fa-lightbulb"></i><span>Hint (${singlePlayerState.hintsRemaining})</span>`;
+                
+                if (singlePlayerState.hintsRemaining <= 0) {
+                    hintBtn.disabled = true;
+                }
+                
+                let hint = '';
+                if (singlePlayerState.targetNumber % 2 === 0) {
+                    hint = "The number is even.";
+                } else {
+                    hint = "The number is odd.";
+                }
+                
+                // Additional hints based on attempts
+                if (singlePlayerState.attempts > 2) {
+                    const range = Math.floor((parseInt(guessInput.max) - parseInt(guessInput.min)) / 4);
+                    const lowerBound = Math.max(parseInt(guessInput.min), singlePlayerState.targetNumber - range);
+                    const upperBound = Math.min(parseInt(guessInput.max), singlePlayerState.targetNumber + range);
+                    hint += ` It's between ${lowerBound} and ${upperBound}.`;
+                }
+                
+                feedback.innerHTML = `<i class="fas fa-lightbulb"></i> Hint: ${hint}`;
+                feedback.style.backgroundColor = '#e6f7ff';
+                feedback.style.color = '#0056b3';
+            }
+
+            function revealDigit() {
+                if (singlePlayerState.gameOver || singlePlayerState.revealsRemaining <= 0) return;
+                
+                singlePlayerState.revealsRemaining--;
+                revealBtn.innerHTML = `<i class="fas fa-eye"></i><span>Reveal Digit (${singlePlayerState.revealsRemaining})</span>`;
+                
+                if (singlePlayerState.revealsRemaining <= 0) {
+                    revealBtn.disabled = true;
+                }
+                
+                const targetStr = singlePlayerState.targetNumber.toString();
+                const randomIndex = Math.floor(Math.random() * targetStr.length);
+                const revealedDigit = targetStr[randomIndex];
+                
+                feedback.innerHTML = `<i class="fas fa-eye"></i> The ${randomIndex === 0 ? 'first' : randomIndex === 1 ? 'second' : 'third'} digit is ${revealedDigit}.`;
+                feedback.style.backgroundColor = '#f3e5f5';
+                feedback.style.color = '#7b1fa2';
+            }
+
+            function skipNumber() {
+                if (singlePlayerState.gameOver || singlePlayerState.skipsRemaining <= 0) return;
+                
+                singlePlayerState.skipsRemaining--;
+                skipBtn.innerHTML = `<i class="fas fa-forward"></i><span>Skip Number (${singlePlayerState.skipsRemaining})</span>`;
+                
+                if (singlePlayerState.skipsRemaining <= 0) {
+                    skipBtn.disabled = true;
+                }
+                
+                // Reset streak if skipping
+                stats.currentStreak = 0;
+                updateStatsDisplay();
+                
+                // Generate new target number
+                const min = parseInt(guessInput.min);
+                const max = parseInt(guessInput.max);
+                let newTarget;
+                do {
+                    newTarget = Math.floor(Math.random() * (max - min + 1)) + min;
+                } while (newTarget === singlePlayerState.targetNumber);
+                
+                singlePlayerState.targetNumber = newTarget;
+                
+                feedback.innerHTML = `<i class="fas fa-forward"></i> Number skipped! I'm now thinking of a new number between ${min} and ${max}.`;
+                feedback.style.backgroundColor = '#ffebee';
+                feedback.style.color = '#c62828';
+                
+                console.log('New target number (for testing):', singlePlayerState.targetNumber);
+            }
+
+            // Multiplayer Game Functions
+            function createRoom() {
+                const roomName = roomNameInput.value.trim();
+                if (!roomName) {
+                    alert('Please enter a room name');
+                    return;
+                }
+                
+                // Generate a room code
+                const roomCode = generateRoomCode();
+                
+                // Create room object
+                const room = {
+                    id: roomCode,
+                    name: roomName,
+                    host: playerName,
+                    players: [playerName],
+                    gameState: 'waiting', // waiting, playing, finished
+                    targetNumber: null,
+                    currentPlayerIndex: 0,
+                    guesses: [],
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Save room to localStorage
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                rooms.push(room);
+                localStorage.setItem('multiplayerRooms', JSON.stringify(rooms));
+                
+                // Join the room
+                joinRoom(roomCode);
+            }
+
+            function loadRooms() {
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                roomList.innerHTML = '';
+                
+                if (rooms.length === 0) {
+                    roomList.innerHTML = '<p>No rooms available. Create one to get started!</p>';
+                    return;
+                }
+                
+                // Filter out old rooms (older than 1 hour)
+                const now = new Date();
+                const activeRooms = rooms.filter(room => {
+                    const created = new Date(room.createdAt);
+                    const diff = (now - created) / (1000 * 60 * 60); // hours
+                    return diff < 1; // Keep rooms that are less than 1 hour old
+                });
+                
+                // Update localStorage with active rooms only
+                localStorage.setItem('multiplayerRooms', JSON.stringify(activeRooms));
+                
+                activeRooms.forEach(room => {
+                    const roomItem = document.createElement('div');
+                    roomItem.className = 'room-item';
+                    roomItem.innerHTML = `
+                        <div class="room-info">
+                            <div class="room-name">${room.name}</div>
+                            <div class="room-players">${room.players.length} players • Host: ${room.host}</div>
+                        </div>
+                        <button class="join-room-btn" data-room-id="${room.id}">Join</button>
+                    `;
+                    roomList.appendChild(roomItem);
+                });
+                
+                // Add event listeners to join buttons
+                document.querySelectorAll('.join-room-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const roomId = this.getAttribute('data-room-id');
+                        joinRoom(roomId);
+                    });
+                });
+            }
+
+            function joinRoom(roomId) {
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                const room = rooms.find(r => r.id === roomId);
+                
+                if (!room) {
+                    alert('Room not found or has expired');
+                    loadRooms();
+                    return;
+                }
+                
+                // Check if player is already in the room
+                if (!room.players.includes(playerName)) {
+                    // Add player to room
+                    room.players.push(playerName);
+                    localStorage.setItem('multiplayerRooms', JSON.stringify(rooms));
+                }
+                
+                // Set current room
+                currentRoom = room;
+                
+                // Update UI
+                lobbyView.style.display = 'none';
+                roomView.style.display = 'block';
+                multiplayerGame.style.display = 'none';
+                
+                currentRoomName.textContent = room.name;
+                roomCodeDisplay.textContent = room.id;
+                
+                updateRoomPlayerList();
+                
+                gameState = 'room';
+            }
+
+            function updateRoomPlayerList() {
+                if (!currentRoom) return;
+                
+                roomPlayerList.innerHTML = '';
+                currentRoom.players.forEach(player => {
+                    const playerElement = document.createElement('div');
+                    playerElement.className = 'player';
+                    if (player === currentRoom.host) {
+                        playerElement.innerHTML = `
+                            <div class="player-name">${player} <i class="fas fa-crown"></i></div>
+                            <div class="player-score">Host</div>
+                        `;
+                    } else {
+                        playerElement.innerHTML = `
+                            <div class="player-name">${player}</div>
+                            <div class="player-score">Player</div>
+                        `;
+                    }
+                    roomPlayerList.appendChild(playerElement);
+                });
+                
+                // Only show start button for host
+                startGameBtn.style.display = currentRoom.host === playerName ? 'block' : 'none';
+            }
+
+            function leaveRoom() {
+                if (!currentRoom) return;
+                
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                const roomIndex = rooms.findIndex(r => r.id === currentRoom.id);
+                
+                if (roomIndex !== -1) {
+                    // Remove player from room
+                    const playerIndex = rooms[roomIndex].players.indexOf(playerName);
+                    if (playerIndex !== -1) {
+                        rooms[roomIndex].players.splice(playerIndex, 1);
+                        
+                        // If host leaves, assign new host or delete room if empty
+                        if (rooms[roomIndex].players.length === 0) {
+                            rooms.splice(roomIndex, 1);
+                        } else if (currentRoom.host === playerName) {
+                            rooms[roomIndex].host = rooms[roomIndex].players[0];
+                        }
+                        
+                        localStorage.setItem('multiplayerRooms', JSON.stringify(rooms));
+                    }
+                }
+                
+                // Reset state
+                currentRoom = null;
+                gameState = 'lobby';
+                
+                // Update UI
+                lobbyView.style.display = 'block';
+                roomView.style.display = 'none';
+                multiplayerGame.style.display = 'none';
+                
+                // Reload rooms
+                loadRooms();
+            }
+
+            function startMultiplayerGame() {
+                if (!currentRoom || currentRoom.host !== playerName) return;
+                
+                // Update room state
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                const roomIndex = rooms.findIndex(r => r.id === currentRoom.id);
+                
+                if (roomIndex !== -1) {
+                    rooms[roomIndex].gameState = 'playing';
+                    rooms[roomIndex].targetNumber = Math.floor(Math.random() * 100) + 1;
+                    rooms[roomIndex].currentPlayerIndex = 0;
+                    rooms[roomIndex].guesses = [];
+                    
+                    localStorage.setItem('multiplayerRooms', JSON.stringify(rooms));
+                    currentRoom = rooms[roomIndex];
+                    
+                    // Start the game for all players
+                    initMultiplayerGame();
+                }
+            }
+
+            function initMultiplayerGame() {
+                if (!currentRoom) return;
+                
+                // Update UI
+                roomView.style.display = 'none';
+                multiplayerGame.style.display = 'block';
+                
+                // Reset game state
+                multiplayerState.targetNumber = currentRoom.targetNumber;
+                multiplayerState.attempts = 0;
+                multiplayerState.gameOver = false;
+                multiplayerState.players = currentRoom.players;
+                multiplayerState.guesses = [];
+                multiplayerState.currentPlayerIndex = 0;
+                
+                // Update UI elements
+                mpAttemptsDisplay.textContent = '0';
+                mpRemainingDisplay.textContent = multiplayerState.maxAttempts;
+                playerScoreDisplay.textContent = '0';
+                currentTurnDisplay.textContent = multiplayerState.players[0];
+                mpAttemptsList.innerHTML = '';
+                mpFeedback.innerHTML = `<i class="fas fa-gamepad"></i> Game started! It's ${multiplayerState.players[0]}'s turn.`;
+                mpFeedback.style.backgroundColor = '#f0f8ff';
+                mpFeedback.style.color = '#333';
+                
+                mpProgressBar.style.width = '100%';
+                mpTimerDisplay.textContent = '00:00';
+                
+                // Start timer
+                multiplayerState.startTime = new Date();
+                updateMultiplayerTimer();
+                multiplayerState.timer = setInterval(updateMultiplayerTimer, 1000);
+                
+                updateGamePlayerList();
+                
+                gameState = 'game';
+            }
+
+            function updateMultiplayerTimer() {
+                if (!multiplayerState.startTime) return;
+                
+                const now = new Date();
+                const diff = Math.floor((now - multiplayerState.startTime) / 1000);
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                
+                mpTimerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function submitMultiplayerGuess() {
+                if (!currentRoom || gameState !== 'game') return;
+                
+                // Check if it's the player's turn
+                const currentPlayer = multiplayerState.players[multiplayerState.currentPlayerIndex];
+                if (currentPlayer !== playerName) {
+                    mpFeedback.innerHTML = `<i class="fas fa-clock"></i> It's ${currentPlayer}'s turn. Please wait.`;
+                    mpFeedback.style.backgroundColor = '#fff3cd';
+                    mpFeedback.style.color = '#856404';
+                    return;
+                }
+                
+                const guess = parseInt(mpGuessInput.value);
+                if (isNaN(guess) || guess < 1 || guess > 100) {
+                    mpFeedback.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Please enter a valid number between 1 and 100!`;
+                    mpFeedback.style.backgroundColor = '#fff3cd';
+                    mpFeedback.style.color = '#856404';
+                    mpFeedback.classList.add('shake');
+                    setTimeout(() => mpFeedback.classList.remove('shake'), 500);
+                    return;
+                }
+                
+                // Update game state
+                multiplayerState.attempts++;
+                multiplayerState.guesses.push({
+                    player: playerName,
+                    guess: guess,
+                    result: guess === multiplayerState.targetNumber ? 'correct' : 
+                           guess < multiplayerState.targetNumber ? 'low' : 'high'
+                });
+                
+                // Update room in localStorage
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                const roomIndex = rooms.findIndex(r => r.id === currentRoom.id);
+                if (roomIndex !== -1) {
+                    rooms[roomIndex].guesses = multiplayerState.guesses;
+                    rooms[roomIndex].currentPlayerIndex = (multiplayerState.currentPlayerIndex + 1) % multiplayerState.players.length;
+                    localStorage.setItem('multiplayerRooms', JSON.stringify(rooms));
+                }
+                
+                // Update UI
+                const remaining = multiplayerState.maxAttempts - multiplayerState.attempts;
+                mpAttemptsDisplay.textContent = multiplayerState.attempts;
+                mpRemainingDisplay.textContent = remaining;
+                
+                const progressWidth = (remaining / multiplayerState.maxAttempts) * 100;
+                mpProgressBar.style.width = `${progressWidth}%`;
+                
+                // Add guess to attempts list
+                const attemptItem = document.createElement('div');
+                attemptItem.className = 'attempt-item';
+                
+                if (guess === multiplayerState.targetNumber) {
+                    // Correct guess - player wins
+                    clearInterval(multiplayerState.timer);
+                    attemptItem.classList.add('correct');
+                    attemptItem.innerHTML = `<span>${playerName}: ${guess}</span> <span><i class="fas fa-check"></i> Correct!</span>`;
+                    
+                    mpFeedback.innerHTML = `<i class="fas fa-trophy"></i> 🎉 ${playerName} found the number ${multiplayerState.targetNumber}!`;
+                    mpFeedback.style.backgroundColor = '#d4edda';
+                    mpFeedback.style.color = '#155724';
+                    
+                    // Update player score
+                    updatePlayerScore(playerName, 10);
+                    
+                    // End game
+                    endMultiplayerGame(playerName);
+                } else if (guess < multiplayerState.targetNumber) {
+                    // Too low
+                    attemptItem.classList.add('low');
+                    attemptItem.innerHTML = `<span>${playerName}: ${guess}</span> <span>Too Low</span>`;
+                    
+                    mpFeedback.innerHTML = `<i class="fas fa-arrow-down"></i> ${playerName}'s guess (${guess}) is too low!`;
+                    mpFeedback.style.backgroundColor = '#fff3cd';
+                    mpFeedback.style.color = '#856404';
+                    
+                    // Update player score
+                    updatePlayerScore(playerName, 1);
+                } else {
+                    // Too high
+                    attemptItem.classList.add('high');
+                    attemptItem.innerHTML = `<span>${playerName}: ${guess}</span> <span>Too High</span>`;
+                    
+                    mpFeedback.innerHTML = `<i class="fas fa-arrow-up"></i> ${playerName}'s guess (${guess}) is too high!`;
+                    mpFeedback.style.backgroundColor = '#f8d7da';
+                    mpFeedback.style.color = '#721c24';
+                    
+                    // Update player score
+                    updatePlayerScore(playerName, 1);
+                }
+                
+                mpAttemptsList.appendChild(attemptItem);
+                mpAttemptsList.scrollTop = mpAttemptsList.scrollHeight;
+                
+                // Check if game is over (max attempts reached)
+                if (multiplayerState.attempts >= multiplayerState.maxAttempts && guess !== multiplayerState.targetNumber) {
+                    clearInterval(multiplayerState.timer);
+                    mpFeedback.innerHTML = `<i class="fas fa-skull-crossbones"></i> 💔 Game Over! No one found the number ${multiplayerState.targetNumber}.`;
+                    mpFeedback.style.backgroundColor = '#f8d7da';
+                    mpFeedback.style.color = '#721c24';
+                    
+                    endMultiplayerGame(null);
+                }
+                
+                // Clear input
+                mpGuessInput.value = '';
+                
+                // Update current turn
+                multiplayerState.currentPlayerIndex = (multiplayerState.currentPlayerIndex + 1) % multiplayerState.players.length;
+                currentTurnDisplay.textContent = multiplayerState.players[multiplayerState.currentPlayerIndex];
+            }
+
+            function updatePlayerScore(player, points) {
+                // In a real implementation, this would update scores in the room state
+                // For now, we'll just update the display
+                if (player === playerName) {
+                    const currentScore = parseInt(playerScoreDisplay.textContent);
+                    playerScoreDisplay.textContent = currentScore + points;
+                }
+                
+                updateGamePlayerList();
+            }
+
+            function updateGamePlayerList() {
+                gamePlayerList.innerHTML = '';
+                multiplayerState.players.forEach(player => {
+                    const playerElement = document.createElement('div');
+                    playerElement.className = 'player';
+                    
+                    if (player === multiplayerState.players[multiplayerState.currentPlayerIndex]) {
+                        playerElement.classList.add('player-turn');
+                    }
+                    
+                    // Calculate player score (simplified - in real app this would be stored)
+                    const playerGuesses = multiplayerState.guesses.filter(g => g.player === player);
+                    const score = playerGuesses.reduce((total, guess) => {
+                        return total + (guess.result === 'correct' ? 10 : 1);
+                    }, 0);
+                    
+                    playerElement.innerHTML = `
+                        <div class="player-name">${player} ${player === playerName ? '(You)' : ''}</div>
+                        <div class="player-score">${score} pts</div>
+                    `;
+                    
+                    gamePlayerList.appendChild(playerElement);
+                });
+            }
+
+            function endMultiplayerGame(winner) {
+                multiplayerState.gameOver = true;
+                clearInterval(multiplayerState.timer);
+                
+                // Update room state
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                const roomIndex = rooms.findIndex(r => r.id === currentRoom.id);
+                if (roomIndex !== -1) {
+                    rooms[roomIndex].gameState = 'finished';
+                    localStorage.setItem('multiplayerRooms', JSON.stringify(rooms));
+                }
+                
+                // Highlight winner
+                if (winner) {
+                    const winnerElements = document.querySelectorAll('.player');
+                    winnerElements.forEach(el => {
+                        if (el.querySelector('.player-name').textContent.includes(winner)) {
+                            el.classList.add('player-winner');
+                        }
+                    });
+                    
+                    createConfetti();
+                }
+                
+                // Show restart button for host
+                if (currentRoom.host === playerName) {
+                    startGameBtn.textContent = 'Play Again';
+                    startGameBtn.style.display = 'block';
+                }
+            }
+
+            function updateMultiplayerState() {
+                if (!currentRoom || gameState !== 'game') return;
+                
+                // Check for updates to the room
+                const rooms = JSON.parse(localStorage.getItem('multiplayerRooms') || '[]');
+                const room = rooms.find(r => r.id === currentRoom.id);
+                
+                if (room && room !== currentRoom) {
+                    // Update current room
+                    currentRoom = room;
+                    
+                    // Update game state if needed
+                    if (room.gameState === 'playing' && gameState === 'room') {
+                        initMultiplayerGame();
+                    }
+                    
+                    // Update guesses and current player
+                    if (room.guesses.length !== multiplayerState.guesses.length) {
+                        multiplayerState.guesses = room.guesses;
+                        multiplayerState.currentPlayerIndex = room.currentPlayerIndex;
+                        
+                        // Update UI
+                        updateGamePlayerList();
+                        currentTurnDisplay.textContent = multiplayerState.players[multiplayerState.currentPlayerIndex];
+                        
+                        // Add new guesses to attempts list
+                        if (room.guesses.length > multiplayerState.guesses.length) {
+                            const newGuesses = room.guesses.slice(multiplayerState.guesses.length);
+                            newGuesses.forEach(guess => {
+                                const attemptItem = document.createElement('div');
+                                attemptItem.className = 'attempt-item';
+                                
+                                if (guess.result === 'correct') {
+                                    attemptItem.classList.add('correct');
+                                    attemptItem.innerHTML = `<span>${guess.player}: ${guess.guess}</span> <span><i class="fas fa-check"></i> Correct!</span>`;
+                                } else if (guess.result === 'low') {
+                                    attemptItem.classList.add('low');
+                                    attemptItem.innerHTML = `<span>${guess.player}: ${guess.guess}</span> <span>Too Low</span>`;
+                                } else {
+                                    attemptItem.classList.add('high');
+                                    attemptItem.innerHTML = `<span>${guess.player}: ${guess.guess}</span> <span>Too High</span>`;
+                                }
+                                
+                                mpAttemptsList.appendChild(attemptItem);
+                            });
+                            
+                            mpAttemptsList.scrollTop = mpAttemptsList.scrollHeight;
+                        }
+                    }
+                }
+            }
+
+            // Utility Functions
+            function switchTab(tabName) {
+                tabs.forEach(tab => {
+                    if (tab.getAttribute('data-tab') === tabName) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+                
+                tabContents.forEach(content => {
+                    if (content.id === `${tabName}-tab`) {
+                        content.classList.add('active');
+                    } else {
+                        content.classList.remove('active');
+                    }
+                });
+                
+                // Update coins display in shop tab
+                if (tabName === 'shop') {
+                    shopCoinsDisplay.textContent = coins;
+                }
+            }
+
+            function calculateCoinsEarned() {
+                let baseCoins = 10;
+                let multiplier = 1;
+                
+                // Difficulty multiplier
+                switch(currentDifficulty) {
+                    case 'easy': multiplier = 1; break;
+                    case 'medium': multiplier = 1.5; break;
+                    case 'hard': multiplier = 2; break;
+                    case 'expert': multiplier = 3; break;
+                    case 'impossible': multiplier = 5; break;
+                }
+                
+                // Attempts bonus
+                if (singlePlayerState.attempts <= 3) {
+                    baseCoins += 20;
+                } else if (singlePlayerState.attempts <= 5) {
+                    baseCoins += 10;
+                } else if (singlePlayerState.attempts <= 7) {
+                    baseCoins += 5;
+                }
+                
+                // Time bonus (if under 60 seconds)
+                if (singlePlayerState.totalGameTime < 60) {
+                    baseCoins += 10;
+                }
+                
+                return Math.round(baseCoins * multiplier);
+            }
+
+            function checkChallenges() {
+                // Quick Win challenge
+                if (singlePlayerState.totalGameTime < 60 && !stats.challenges.quickWin) {
+                    stats.challenges.quickWin = true;
+                    coins += 50;
+                    feedback.innerHTML += `<br><i class="fas fa-tasks"></i> Challenge Complete: Quick Win! +50 coins`;
+                }
+                
+                // Perfect Game challenge
+                if (singlePlayerState.attempts <= 3 && !stats.challenges.perfectGame) {
+                    stats.challenges.perfectGame = true;
+                    coins += 100;
+                    feedback.innerHTML += `<br><i class="fas fa-tasks"></i> Challenge Complete: Perfect Game! +100 coins`;
+                }
+                
+                // Streak Master challenge
+                if (stats.currentStreak >= 5 && !stats.challenges.streakMaster) {
+                    stats.challenges.streakMaster = true;
+                    coins += 150;
+                    feedback.innerHTML += `<br><i class="fas fa-tasks"></i> Challenge Complete: Streak Master! +150 coins`;
+                }
+                
+                // Hard Mode challenge
+                if (currentDifficulty === 'hard' && !stats.challenges.hardMode) {
+                    stats.challenges.hardMode = true;
+                    coins += 75;
+                    feedback.innerHTML += `<br><i class="fas fa-tasks"></i> Challenge Complete: Hard Mode! +75 coins`;
+                }
+                
+                updateStats();
+            }
+
+            function updateBestScore(score) {
+                const currentBest = stats.bestScores[currentDifficulty];
+                if (currentBest === '-' || score < parseInt(currentBest)) {
+                    stats.bestScores[currentDifficulty] = score;
+                    localStorage.setItem('bestScores', JSON.stringify(stats.bestScores));
+                    bestScoreDisplay.textContent = score;
+                    
+                    feedback.innerHTML += `<br><i class="fas fa-crown"></i> New best score for ${currentDifficulty} difficulty!`;
+                }
+            }
+
+            function updateStats() {
+                localStorage.setItem('gamesPlayed', stats.gamesPlayed);
+                localStorage.setItem('gamesWon', stats.gamesWon);
+                localStorage.setItem('totalAttempts', stats.totalAttempts);
+                localStorage.setItem('totalTime', stats.totalTime);
+                localStorage.setItem('currentStreak', stats.currentStreak);
+                localStorage.setItem('bestStreak', stats.bestStreak);
+                localStorage.setItem('achievements', JSON.stringify(stats.achievements));
+                localStorage.setItem('challenges', JSON.stringify(stats.challenges));
+                localStorage.setItem('purchasedItems', JSON.stringify(stats.purchasedItems));
+                localStorage.setItem('coins', coins);
+                updateStatsDisplay();
+            }
+
+            function updateStatsDisplay() {
+                gamesPlayedDisplay.textContent = stats.gamesPlayed;
+                gamesWonDisplay.textContent = stats.gamesWon;
+                const winRate = stats.gamesPlayed > 0 ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0;
+                winRateDisplay.textContent = `${winRate}%`;
+                const avgAttempts = stats.gamesWon > 0 ? (stats.totalAttempts / stats.gamesWon).toFixed(1) : '-';
+                avgAttemptsDisplay.textContent = avgAttempts;
+                streakDisplay.textContent = stats.currentStreak;
+            }
+
+            function updateCoinsDisplay() {
+                coinsDisplay.textContent = coins;
+                shopCoinsDisplay.textContent = coins;
+            }
+
+            function updateAchievementsDisplay() {
+                const firstWin = document.getElementById('achievement-first-win');
+                const perfectGame = document.getElementById('achievement-perfect-game');
+                const hotStreak = document.getElementById('achievement-streak');
+                const numberMaster = document.getElementById('achievement-master');
+                
+                if (stats.achievements.firstWin) {
+                    firstWin.classList.remove('achievement-locked');
+                }
+                if (stats.achievements.perfectGame) {
+                    perfectGame.classList.remove('achievement-locked');
+                }
+                if (stats.achievements.hotStreak) {
+                    hotStreak.classList.remove('achievement-locked');
+                }
+                if (stats.achievements.numberMaster) {
+                    numberMaster.classList.remove('achievement-locked');
+                }
+            }
+
+            function unlockAchievement(achievementId) {
+                const achievement = document.getElementById(`achievement-${achievementId}`);
+                achievement.classList.remove('achievement-locked');
+                
+                // Show celebration for achievement
+                feedback.innerHTML += `<br><i class="fas fa-trophy"></i> Achievement Unlocked: ${achievement.querySelector('.achievement-title').textContent}!`;
+                createConfetti();
+            }
+
+            function buyShopItem(item) {
+                const prices = {
+                    'extra-hint': 50,
+                    'extra-reveal': 75,
+                    'extra-skip': 100,
+                    'time-extension': 150,
+                    'space-theme': 200,
+                    'ocean-theme': 200,
+                    'forest-theme': 200
+                };
+                
+                const price = prices[item];
+                
+                if (coins >= price) {
+                    coins -= price;
+                    stats.purchasedItems.push(item);
+                    
+                    if (item === 'extra-hint') {
+                        singlePlayerState.hintsRemaining++;
+                        hintBtn.innerHTML = `<i class="fas fa-lightbulb"></i><span>Hint (${singlePlayerState.hintsRemaining})</span>`;
+                        hintBtn.disabled = false;
+                    } else if (item === 'extra-reveal') {
+                        singlePlayerState.revealsRemaining++;
+                        revealBtn.innerHTML = `<i class="fas fa-eye"></i><span>Reveal Digit (${singlePlayerState.revealsRemaining})</span>`;
+                        revealBtn.disabled = false;
+                    } else if (item === 'extra-skip') {
+                        singlePlayerState.skipsRemaining++;
+                        skipBtn.innerHTML = `<i class="fas fa-forward"></i><span>Skip Number (${singlePlayerState.skipsRemaining})</span>`;
+                        skipBtn.disabled = false;
+                    }
+                    
+                    updateStats();
+                    updateCoinsDisplay();
+                    
+                    feedback.innerHTML = `<i class="fas fa-shopping-cart"></i> Purchased ${item.replace('-', ' ')}!`;
+                    feedback.style.backgroundColor = '#e8f5e9';
+                    feedback.style.color = '#2e7d32';
+                } else {
+                    feedback.innerHTML = `<i class="fas fa-exclamation-circle"></i> Not enough coins to purchase ${item.replace('-', ' ')}!`;
+                    feedback.style.backgroundColor = '#ffebee';
+                    feedback.style.color = '#c62828';
+                }
+            }
+
+            function generateRoomCode() {
+                return Math.random().toString(36).substring(2, 6).toUpperCase();
+            }
+
+            function copyRoomCode() {
+                navigator.clipboard.writeText(roomCodeDisplay.textContent).then(() => {
+                    const originalText = copyCodeBtn.innerHTML;
+                    copyCodeBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(() => {
+                        copyCodeBtn.innerHTML = originalText;
+                    }, 2000);
+                });
+            }
+
+            function toggleDarkMode() {
+                darkMode = !darkMode;
+                document.body.classList.toggle('dark-mode');
+                themeToggle.innerHTML = darkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                localStorage.setItem('darkMode', darkMode);
+            }
+
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                soundToggle.classList.toggle('fa-volume-up');
+                soundToggle.classList.toggle('fa-volume-mute');
+            }
+
+            function createConfetti() {
+                const colors = ['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#90be6d', '#43aa8b', '#577590'];
+                const container = document.querySelector('.game-container');
+                
+                for (let i = 0; i < 100; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.height = confetti.style.width;
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }
+            }
+
+            // Initialize the game
+            init();
+        });
+    </script>
+</body>
+</html>
